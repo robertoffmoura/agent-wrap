@@ -3,8 +3,11 @@ package main
 import (
 	"io"
 	"io/ioutil"
+	"syscall"
 	"testing"
+	"time"
 
+	"github.com/creack/pty"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -39,4 +42,32 @@ func TestShell(t *testing.T) {
 	if !assert.Equal(t, "hello world\r\nhello world\r\n", string(output)) {
 		t.FailNow()
 	}
+}
+
+func TestShellSigwinchAfterClose(t *testing.T) {
+	// Stdin must be a terminal for the SIGWINCH handler to be installed.
+	ptmx, tty, err := pty.Open()
+	if !assert.NoError(t, err) {
+		t.FailNow()
+	}
+	defer ptmx.Close()
+	var s shell
+	err = s.Open(shellOptions{
+		CmdLine: []string{"true"},
+		Stdin:   tty,
+	})
+	if !assert.NoError(t, err) {
+		t.FailNow()
+	}
+	_, err = s.Wait()
+	if !assert.NoError(t, err) {
+		t.FailNow()
+	}
+	s.Close()
+	// A resize during shutdown must not panic with "send on closed channel".
+	err = syscall.Kill(syscall.Getpid(), syscall.SIGWINCH)
+	if !assert.NoError(t, err) {
+		t.FailNow()
+	}
+	time.Sleep(100 * time.Millisecond)
 }

@@ -156,7 +156,10 @@ func (s *shell) resizePTY() {
 	}
 
 	signals := make(chan os.Signal, 1)
-	s.cleanups = append(s.cleanups, func(*shell) { close(signals) })
+	s.cleanups = append(s.cleanups, func(*shell) {
+		signal.Stop(signals)
+		close(signals)
+	})
 	signal.Notify(signals, syscall.SIGWINCH)
 
 	go func() {
