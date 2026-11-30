@@ -105,11 +105,16 @@ elif [ "$AGENT" = "claude" ]; then
     # Auto-approve tools
     FLAGS="--dangerously-skip-permissions"
 
+    # Every project is mounted at /workspace, so Claude Code would file the
+    # auto-memory of all projects under the same ~/.claude/projects/-workspace.
+    # Project notes belong in each repo's AGENTS.md instead.
+    YOLO_ENV="-e CLAUDE_CODE_DISABLE_AUTO_MEMORY=1"
+
     # Prefer ANTHROPIC_API_KEY when set; otherwise Claude Code falls back to
     # browser/Console OAuth (same pattern as grok — auth tokens land in the
     # mounted state dir at ~/.claude/.credentials.json).
     if [ -n "$ANTHROPIC_API_KEY" ]; then
-        YOLO_ENV="-e ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY"
+        YOLO_ENV="$YOLO_ENV -e ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY"
     fi
 
     # ~/.claude.json (onboarding/project state) lives outside ~/.claude, so

@@ -36,9 +36,11 @@ First arg is the agent (`opencode` | `agy` | `grok` | `claude`; `oc`/`cc` are sh
 | `opencode`  | `docker/sandbox-templates:opencode` | `OPENCODE_YOLO=1`                                          |
 | `agy`       | `custom-sandbox:antigravity`        | build from `antigravity/`                                  |
 | `grok`      | `custom-sandbox:grok`               | auto-built on first run; `--always-approve`                |
-| `claude`    | `custom-sandbox:claude`             | auto-built on first run; `--dangerously-skip-permissions`  |
+| `claude`    | `custom-sandbox:claude`             | auto-built on first run; `--dangerously-skip-permissions`; auto-memory off |
 
 The cwd is mounted read/write at `/workspace`. Auth/settings live in `~/.${agent}-cli-state` on the host.
+
+Claude Code's auto-memory is turned off (`CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`): every project is mounted at `/workspace`, so its memory would be shared across all projects. Keep project notes in the repo (`AGENTS.md` / `CLAUDE.md`).
 
 ## Security
 
